@@ -26,4 +26,6 @@ include(":app")
 include(":features:sandbox:domain")
 include(":features:sandbox:presentation")
 include(":features:sandbox:demo")
- 
+include(":shared:core-essentials")
+include(":shared:core-android")
+
