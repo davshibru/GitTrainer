@@ -1,4 +1,6 @@
 pluginManagement {
+    includeBuild("build-logic")
+
     repositories {
         google {
             content {
@@ -21,4 +23,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Git Trainer"
 include(":app")
+include(":features:sandbox:domain")
+include(":features:sandbox:presentation")
+include(":features:sandbox:demo")
  
