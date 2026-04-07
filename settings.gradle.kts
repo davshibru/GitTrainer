@@ -28,4 +28,6 @@ include(":features:sandbox:presentation")
 include(":features:sandbox:demo")
 include(":shared:core-essentials")
 include(":shared:core-android")
+include(":shared:core-presentation")
+include(":shared:core-presentation-test")
 
