@@ -27,4 +27,4 @@ include(":features:sandbox:domain")
 include(":features:sandbox:presentation")
 include(":features:sandbox:demo")
 include(":shared:git-engine")
- 
+include(":widgets:git-graph-viewer")
