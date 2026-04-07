@@ -37,6 +37,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":shared:core-android"))
     implementation(project(":features:sandbox:presentation"))
     implementation(project(":features:sandbox:domain"))
 

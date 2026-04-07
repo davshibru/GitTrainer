@@ -1,7 +1,7 @@
 package com.spatialforge.gittrainer.features.sandbox.demo
 
-import android.app.Application
+import com.spatialforge.gittrainer.shared.core.android.AbstractApplication
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
-class DemoSandboxApplication : Application()
+class DemoSandboxApplication : AbstractApplication()
