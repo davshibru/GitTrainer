@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="git-engine-jvm">
+    <output-path>$PROJECT_DIR$/shared/git-engine/build/libs</output-path>
+    <root id="archive" name="git-engine-jvm.jar">
+      <element id="module-output" name="Git_Trainer.shared.git-engine.jvmMain" />
+    </root>
+  </artifact>
+</component>

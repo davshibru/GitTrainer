@@ -1,129 +1,168 @@
 package com.spatialforge.gittrainer.features.sandbox.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.spatialforge.gittrainer.features.sandbox.domain.GitBranch
-import com.spatialforge.gittrainer.features.sandbox.domain.GitCommit
-import com.spatialforge.gittrainer.features.sandbox.domain.GitGraphState
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.spatialforge.gittrainer.widgets.gitgraphviewer.GitGraphCanvas
+import com.spatialforge.gittrainer.widgets.gitgraphviewer.GitGraphCommit
+import com.spatialforge.gittrainer.widgets.terminalinput.model.ConsoleMessage
+import com.spatialforge.gittrainer.widgets.terminalinput.model.ConsoleMessageType
+import com.spatialforge.gittrainer.widgets.terminalinput.model.TerminalState
+import com.spatialforge.gittrainer.widgets.terminalinput.ui.TerminalWidget
 
 @Composable
 fun SandboxScreen(
-    state: GitGraphState,
+    viewModel: SandboxViewModel = hiltViewModel(),
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Text(
-                text = "Git Sandbox",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = "Current branch: ${state.currentBranchName}",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
+    val state by viewModel.stateFlow.collectAsStateWithLifecycle()
 
-        item {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                state.branches.forEach { branch ->
-                    AssistChip(
-                        onClick = {},
-                        label = { Text("${branch.name} -> ${branch.headCommitId}") },
-                    )
-                }
-            }
-        }
-
-        items(state.commits) { commit ->
-            CommitCard(commit = commit)
-        }
-    }
+    SandboxContent(
+        state = state,
+        onCommand = viewModel::onCommandEntered,
+        modifier = modifier,
+    )
 }
 
 @Composable
-private fun CommitCard(commit: GitCommit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+private fun SandboxContent(
+    state: SandboxState,
+    onCommand: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .clip(RoundedCornerShape(28.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                .sandboxGridBackground()
+                .padding(24.dp),
         ) {
-            Text(
-                text = commit.message,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(text = "Commit: ${commit.id}")
-            Text(text = "Author: ${commit.author}")
-            Text(text = "Branch: ${commit.branchName}")
-            Text(
-                text = "Parents: ${commit.parentIds.ifEmpty { listOf("none") }.joinToString()}",
-                style = MaterialTheme.typography.bodySmall,
+            GitGraphCanvas(
+                commits = state.graphState,
+                modifier = Modifier.fillMaxSize(),
             )
         }
+
+        TerminalWidget(
+            state = state.terminalState,
+            onCommand = onCommand,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 220.dp, max = 320.dp)
+                .clip(RoundedCornerShape(20.dp)),
+        )
     }
 }
 
-@Preview(showBackground = true)
+private fun Modifier.sandboxGridBackground(
+    gridSize: Dp = 24.dp,
+    gridColor: Color = Color.White.copy(alpha = 0.08f),
+): Modifier = drawBehind {
+    val step = gridSize.toPx()
+    val stroke = Stroke(width = 1.dp.toPx())
+
+    var x = 0f
+    while (x <= size.width) {
+        drawLine(
+            color = gridColor,
+            start = Offset(x = x, y = 0f),
+            end = Offset(x = x, y = size.height),
+            strokeWidth = stroke.width,
+        )
+        x += step
+    }
+
+    var y = 0f
+    while (y <= size.height) {
+        drawLine(
+            color = gridColor,
+            start = Offset(x = 0f, y = y),
+            end = Offset(x = size.width, y = y),
+            strokeWidth = stroke.width,
+        )
+        y += step
+    }
+}
+
+@Preview(showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun SandboxScreenPreview() {
     MaterialTheme {
         Surface {
-            SandboxScreen(
-                state = GitGraphState(
-                    branches = listOf(
-                        GitBranch(name = "main", headCommitId = "c3"),
-                        GitBranch(name = "feature/login", headCommitId = "c2"),
-                    ),
-                    commits = listOf(
-                        GitCommit(
+            SandboxContent(
+                state = SandboxState(
+                    graphState = listOf(
+                        GitGraphCommit(
                             id = "c3",
-                            message = "Merge feature/login into main",
-                            author = "Demo Bot",
                             parentIds = listOf("c1", "c2"),
+                            generation = 2,
                             branchName = "main",
+                            message = "Merge feature/login into main",
                         ),
-                        GitCommit(
+                        GitGraphCommit(
                             id = "c2",
-                            message = "Add login screen",
-                            author = "Demo Bot",
                             parentIds = listOf("c1"),
+                            generation = 1,
                             branchName = "feature/login",
+                            message = "Add login screen",
                         ),
-                        GitCommit(
+                        GitGraphCommit(
                             id = "c1",
-                            message = "Initial sandbox commit",
-                            author = "Demo Bot",
                             parentIds = emptyList(),
+                            generation = 0,
                             branchName = "main",
+                            message = "Initial sandbox commit",
                         ),
                     ),
-                    currentBranchName = "main",
-                )
+                    terminalState = TerminalState(
+                        history = listOf(
+                            ConsoleMessage(
+                                text = "Sandbox ready. Type a Git command.",
+                                type = ConsoleMessageType.INFO,
+                            ),
+                            ConsoleMessage(
+                                text = "$ status",
+                                type = ConsoleMessageType.COMMAND,
+                            ),
+                            ConsoleMessage(
+                                text = "On branch main. Working tree clean.",
+                                type = ConsoleMessageType.SUCCESS,
+                            ),
+                        ),
+                        availableSuggestions = listOf("status", "branch", "commit -m \"Update sandbox\""),
+                    ),
+                ),
+                onCommand = {},
             )
         }
     }
