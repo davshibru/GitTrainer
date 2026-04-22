@@ -410,6 +410,21 @@ sealed class Goal {
 - level completion handling
 - hint/explanation rendering
 
+### Internal Demo Surface
+
+Inspired by the `TaskFlow` approach, the project should eventually support an internal demo/prototype surface for feature validation that is not exposed to production users.
+
+Recommended direction:
+
+- keep production user flows in the main app
+- add demo-only entry points or a dedicated demo app/module later
+- use flavors or demo-specific modules to validate feature screens in isolation
+- keep reusable UI elements inside feature/core modules so demo work can graduate into production instead of being rewritten
+
+First candidate for this flow:
+
+- a simple terminal prototype screen with command history list and input field for engine-driven experiments
+
 ### GitGraphView Responsibilities
 
 - render commits and edges
