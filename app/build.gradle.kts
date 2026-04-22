@@ -1,22 +1,15 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    id("com.spatialforge.gittrainer.android.application")
+    id("com.spatialforge.gittrainer.android.compose")
 }
 
 android {
     namespace = "com.spatialforge.gittrainer"
-    compileSdk {
-        version = release(36)
-    }
 
     defaultConfig {
         applicationId = "com.spatialforge.gittrainer"
-        minSdk = 26
-        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -27,13 +20,6 @@ android {
                 "proguard-rules.pro"
             )
         }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    buildFeatures {
-        compose = true
     }
 }
 

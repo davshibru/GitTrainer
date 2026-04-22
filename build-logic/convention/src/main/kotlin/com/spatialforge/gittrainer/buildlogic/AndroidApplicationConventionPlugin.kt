@@ -5,7 +5,9 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
-import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
@@ -27,9 +29,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             }
         }
 
-        extensions.configure<KotlinAndroidProjectExtension> {
+        tasks.withType<KotlinCompile>().configureEach {
             compilerOptions {
-                jvmTarget.set(BuildLogicConstants.jvmTarget)
+                jvmTarget.set(JvmTarget.JVM_17)
             }
         }
     }
