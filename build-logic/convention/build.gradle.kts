@@ -32,5 +32,9 @@ gradlePlugin {
             id = "com.spatialforge.gittrainer.android.compose"
             implementationClass = "com.spatialforge.gittrainer.buildlogic.AndroidComposeConventionPlugin"
         }
+        create("kotlinLibrary") {
+            id = "com.spatialforge.gittrainer.kotlin.library"
+            implementationClass = "com.spatialforge.gittrainer.buildlogic.KotlinLibraryConventionPlugin"
+        }
     }
 }

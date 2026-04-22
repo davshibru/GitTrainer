@@ -22,4 +22,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Git Trainer"
 include(":app")
+include(":domain:git-engine")
  
